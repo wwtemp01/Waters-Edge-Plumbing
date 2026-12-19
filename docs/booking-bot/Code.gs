@@ -9,8 +9,9 @@
  *      open window and a one-tap link to take it.
  *   4. Every customer message carries the number to reach Brandon directly.
  *   5. Emails Brandon an alert for every request.
- *   6. Someone who needs a plumber today cannot book online. Their name and number
- *      go to Brandon as a "call now" alert, and they are told to call him.
+ *   6. Same-day requests: the window is held on the calendar, the customer is told
+ *      Brandon will call to confirm (subject to availability), and Brandon gets a
+ *      "call now" alert. Windows that have already passed cannot be picked.
  *
  * It runs inside the business's own Google Workspace account. No passwords or keys
  * are stored in this file.
@@ -30,7 +31,9 @@ const CONFIG = {
 
   // Set by Brandon, 2026-12-19.
   JOBS_PER_WINDOW: 2,        // only 2 appointments per two-hour window
-  // Online booking is next day or later. Same-day requests go to Brandon as a "call now" alert.
+  // Same-day booking is allowed (changed by Wyatt and Brandon, 2026-12-19). A window can be
+  // picked until this many minutes before it ends. Same-day visits are held, then confirmed by a call.
+  SAME_DAY_CUTOFF_MIN: 60,
   DAYS_AHEAD: 7,             // how many days ahead the website offers
 
   LOOK_AHEAD_DAYS: 21,       // how far the bot searches for "the next open window"
@@ -150,13 +153,13 @@ function handleRequest_(data, now) {
     let out;
 
     if (isOpen_(askedStart, now, busy)) {
-      row["Calendar event"] = bookOnCalendar_(req, asked, id);
-      row["Status"] = "Confirmed";
+      const placed = place_(req, asked, id, now);
+      row["Calendar event"] = placed.evId;
+      row["Status"] = placed.status;
       row["Booked day"] = req.day;
       row["Booked window"] = windowLabel_(req.start);
-      row["Notes"] = sendConfirmed_(req, asked);
-      out = { ok: true, status: "confirmed", when: when_(asked),
-        message: "You're booked for " + when_(asked) + ". We just emailed your confirmation to " + req.email + "." };
+      row["Notes"] = placed.note;
+      out = { ok: true, status: placed.sameDay ? "sameday" : "confirmed", when: when_(asked), message: placed.message };
     } else {
       const next = nextOpen_(askedStart, now, busy);
       if (next) {
@@ -184,7 +187,21 @@ function handleRequest_(data, now) {
   }
 }
 
-/** "I need someone today." Not booked. Filed in the CRM and sent to Brandon to call. */
+/** Puts a request on the calendar and emails the customer. A window later today is held
+ *  and waits for Brandon's call. A window on a later day is confirmed outright. */
+function place_(req, slot, id, now) {
+  const sameDay = slot.day === dayStr_(now);
+  const evId = bookOnCalendar_(req, slot, id, sameDay);
+  if (sameDay) {
+    return { sameDay: true, evId: evId, status: "SAME-DAY: call to confirm", note: sendSameDay_(req, slot),
+      message: "We have your request for today, " + windowLabel_(slot.start) + ". Same-day visits are subject to availability, so Brandon will call you at " +
+        phoneLabel_(req.phone) + " to confirm. To reach him now, call " + CONFIG.PHONE + "." };
+  }
+  return { sameDay: false, evId: evId, status: "Confirmed", note: sendConfirmed_(req, slot),
+    message: "You're booked for " + when_(slot) + ". We just emailed your confirmation to " + req.email + "." };
+}
+
+/** Older "call me today" form. The website no longer sends it; kept so old pages still work. Not booked. Filed in the CRM and sent to Brandon to call. */
 function handleToday_(data, now) {
   const s = function (v, max) { return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max); };
   const req = { name: s(data.name, 80), phone: s(data.phone, 30).replace(/\D/g, ""), email: "", street: s(data.street, 160), county: "", job: s(data.job, 120) || "Not given" };
@@ -229,7 +246,7 @@ function acceptOffer(token) {
     if (!found) return { status: "gone", message: "This link is no longer active. Call " + CONFIG.PHONE + " and we will book you by phone." };
     const r = found.values;
     if (r[COL["Status"] - 1] !== "Offered next window") {
-      return { status: "done", message: "You're already booked for " + r[COL["Booked day"] - 1] + ", " + r[COL["Booked window"] - 1] + ". Questions? Call " + CONFIG.PHONE + "." };
+      return { status: "done", message: "We already have you down for " + r[COL["Booked day"] - 1] + ", " + r[COL["Booked window"] - 1] + ". Questions? Call " + CONFIG.PHONE + "." };
     }
     const req = {
       name: r[COL["Name"] - 1], phone: r[COL["Phone"] - 1], email: r[COL["Email"] - 1],
@@ -240,16 +257,16 @@ function acceptOffer(token) {
     const start = windowStart_(offer.day, offer.start);
 
     if (isOpen_(start, now, busy)) {
-      const evId = bookOnCalendar_(req, offer, r[COL["Request ID"] - 1]);
+      const placed = place_(req, offer, r[COL["Request ID"] - 1], now);
+      const status = placed.status + " (took offered window)";
       setCells_(sh, found.row, {
-        "Status": "Confirmed (took offered window)", "Booked day": offer.day,
-        "Booked window": windowLabel_(offer.start), "Calendar event": evId,
-        "Notes": sendConfirmed_(req, offer)
+        "Status": status, "Booked day": offer.day,
+        "Booked window": windowLabel_(offer.start), "Calendar event": placed.evId, "Notes": placed.note
       });
-      alertBrandon_({ "Request ID": r[COL["Request ID"] - 1], "Status": "Confirmed (took offered window)",
+      alertBrandon_({ "Request ID": r[COL["Request ID"] - 1], "Status": status,
         "Name": req.name, "Phone": req.phone, "Email": req.email, "Street": req.street,
         "County": req.county, "Job": req.job, "Booked day": offer.day, "Booked window": windowLabel_(offer.start) });
-      return { status: "confirmed", message: "You're booked for " + when_(offer) + ". We emailed your confirmation." };
+      return { status: "confirmed", message: placed.message };
     }
     const next = nextOpen_(start, now, busy);
     if (!next) return { status: "full", message: "That window was just taken and nothing else is open soon. Call Brandon at " + CONFIG.PHONE + "." };
@@ -266,7 +283,7 @@ function clean_(d) {
   const s = function (v, max) { return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max); };
   const r = {
     name: s(d.name, 80), phone: s(d.phone, 30).replace(/\D/g, ""), email: s(d.email, 120).toLowerCase(),
-    street: s(d.street, 160), county: s(d.county, 30), job: s(d.job, 120),
+    street: s(d.street, 160), county: s(d.county, 30), job: s(d.job, 300),
     day: s(d.day, 10), start: Number(d.start)
   };
   if (r.phone.length === 11 && r.phone.charAt(0) === "1") r.phone = r.phone.slice(1);
@@ -323,7 +340,7 @@ function loadBusy_(now) {
 
 function isOpen_(start, now, busy) {
   const t = start.getTime();
-  return dayStr_(start) > dayStr_(now) && // next day or later, never today
+  return t + CONFIG.WINDOW_HOURS * 3600000 - now.getTime() >= CONFIG.SAME_DAY_CUTOFF_MIN * 60000 && // not already past
          t <= now.getTime() + CONFIG.LOOK_AHEAD_DAYS * 24 * 3600000 &&
          busy(start) < CONFIG.JOBS_PER_WINDOW;
 }
@@ -351,15 +368,15 @@ function openDays_(now) {
     const windows = CONFIG.WINDOW_STARTS.map(function (h) {
       return { start: h, label: windowLabel_(h), open: isOpen_(windowStart_(day, h), now, busy) };
     });
-    if (windows.some(function (w) { return w.open; })) days.push({ date: day, label: dayLabel_(day), windows: windows });
+    if (windows.some(function (w) { return w.open; })) days.push({ date: day, label: dayLabel_(day), today: i === 0, windows: windows });
   }
   return days;
 }
 
-function bookOnCalendar_(req, slot, id) {
+function bookOnCalendar_(req, slot, id, sameDay) {
   const start = windowStart_(slot.day, slot.start);
   const end = new Date(start.getTime() + CONFIG.WINDOW_HOURS * 3600000);
-  const ev = calendar_().createEvent("JOB: " + req.name + " (" + req.job + ")", start, end, {
+  const ev = calendar_().createEvent((sameDay ? "SAME-DAY, CALL TO CONFIRM: " : "JOB: ") + req.name + " (" + req.job + ")", start, end, {
     location: req.street + ", " + req.county + " County, FL",
     description: "Request " + id + "\nName: " + req.name + "\nPhone: " + req.phone + "\nEmail: " + req.email +
       "\nJob: " + req.job + "\nArrival window: " + when_(slot) + "\nBooked by the website bot."
@@ -469,6 +486,17 @@ function sendConfirmed_(req, slot) {
   ]);
 }
 
+function sendSameDay_(req, slot) {
+  return mail_(req.email, "We got your same-day request: today, " + windowLabel_(slot.start), [
+    "Hi " + firstName_(req.name) + ",",
+    "Thanks for choosing " + CONFIG.BUSINESS + ". We have your request for today between " + windowLabel_(slot.start).replace(" to ", " and ") + ".",
+    "Same-day visits are subject to availability. Brandon will call you at " + phoneLabel_(req.phone) + " to confirm.",
+    "Address: " + req.street + ", " + req.county + " County\nJob: " + req.job,
+    "You get a written price before any work starts.",
+    brandonLine_()
+  ]);
+}
+
 function sendOffer_(req, asked, next, token) {
   return mail_(req.email, "Your requested time is not available. Next open: " + when_(next), [
     "Hi " + firstName_(req.name) + ",",
@@ -491,11 +519,13 @@ function sendNoWindow_(req, asked) {
 
 function alertBrandon_(row) {
   const status = row["Status"];
-  const action = status.indexOf("Confirmed") === 0 ? "Booked on the calendar. Nothing to do."
+  const sameDay = status.indexOf("SAME-DAY") === 0;
+  const action = sameDay ? "SAME-DAY request. The window is held on the calendar. CALL THIS CUSTOMER to confirm. If you can't make it, tell them and delete the calendar event."
+    : status.indexOf("Confirmed") === 0 ? "Booked on the calendar. Nothing to do."
     : status === "Offered next window" ? "Their window was full. The bot offered the next open one. They have not taken it yet."
     : "No open window found. CALL THIS CUSTOMER.";
   const note = row["Notes"] ? "\n\nNote: " + row["Notes"] : "";
-  mail_(CONFIG.ALERT_EMAILS, "[Booking] " + status + ": " + row["Name"] + ", " + (row["Booked day"] || row["Asked day"]) + " " + (row["Booked window"] || row["Asked window"]), [
+  mail_(CONFIG.ALERT_EMAILS, (sameDay ? "[CALL NOW] " : "[Booking] ") + status + ": " + row["Name"] + ", " + (row["Booked day"] || row["Asked day"]) + " " + (row["Booked window"] || row["Asked window"]), [
     action + note,
     "Name: " + row["Name"] + "\nPhone: " + row["Phone"] + "\nEmail: " + row["Email"] +
       "\nAddress: " + row["Street"] + ", " + row["County"] + " County\nJob: " + row["Job"],

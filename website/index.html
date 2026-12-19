@@ -81,7 +81,7 @@ nav a:hover{color:#fff}
 form{display:grid;gap:14px;margin-top:18px}
 label,legend{font:600 .82rem/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--steel-dim);display:block;margin-bottom:6px;padding:0}
 fieldset{border:0;padding:0;margin:0;min-width:0}
-input[type=text],input[type=tel],select{width:100%;background:#05090f;border:1px solid #2b3a4f;border-radius:4px;color:#fff;font:500 1.05rem/1.2 var(--body);padding:13px 12px}
+input[type=text],input[type=tel],input[type=email],textarea,select{width:100%;background:#05090f;border:1px solid #2b3a4f;border-radius:4px;color:#fff;font:500 1.05rem/1.2 var(--body);padding:13px 12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .two>*{min-width:0}
 .windows{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
@@ -97,7 +97,8 @@ input[type=text],input[type=tel],select{width:100%;background:#05090f;border:1px
 .todaybox{display:none;border:1px solid var(--alert);background:#2a1f08;color:#ffe9bd;padding:14px 16px;font-size:.98rem}
 .todaybox a{color:#fff;font-weight:700}
 form.today .todaybox{display:block}
-form.today .notToday{display:none}
+#otherBox textarea{resize:vertical;min-height:84px;line-height:1.4}
+.count{margin:6px 0 0;font-size:.85rem;color:var(--steel);text-align:right}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .windows input:disabled+span{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .msg.err{border-color:var(--alert);background:#2a1f08;color:#ffe9bd}
@@ -239,14 +240,19 @@ footer{background:#000;border-top:1px solid var(--line);padding:48px 0 110px}
             <option>Something else</option>
           </select>
         </div>
+        <div id="otherBox" hidden>
+          <label for="other">Tell us what's going on</label>
+          <textarea id="other" name="other" rows="3" maxlength="250" placeholder="A few words about the problem"></textarea>
+          <p class="count"><span id="otherCount">0</span> of 250 characters</p>
+        </div>
         <div>
           <label for="day">Day</label>
           <select id="day" name="day"></select>
         </div>
         <div class="todaybox" id="todayBox">
-          <strong>Need a plumber today?</strong> Online booking starts tomorrow. Call Brandon at <a href="tel:+18638778726">(863) 877-8726</a> and he'll tell you what he can do today. Or leave your name and number and he calls you.
+          <strong>Same-day visits are subject to availability.</strong> Pick a window and send the form. Brandon will call you to confirm it. To reach him right now, call <a href="tel:+18638778726">(863) 877-8726</a>.
         </div>
-        <fieldset class="notToday">
+        <fieldset>
           <legend>Arrival window</legend>
           <div class="windows">
             <label><input type="radio" name="win" id="w1" value="7" data-label="7 to 9 AM" checked><span>7 to 9 AM</span></label>
@@ -262,9 +268,9 @@ footer{background:#000;border-top:1px solid var(--line);padding:48px 0 110px}
           <div><label for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name"></div>
           <div><label for="phone">Mobile number</label><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></div>
         </div>
-        <div class="notToday"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email"></div>
+        <div><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email"></div>
         <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
-        <div class="two notToday">
+        <div class="two">
           <div><label for="street">Street address</label><input type="text" id="street" name="street" autocomplete="street-address"></div>
           <div><label for="county">County</label>
             <select id="county" name="county">
@@ -298,6 +304,8 @@ footer{background:#000;border-top:1px solid var(--line);padding:48px 0 110px}
       <p class="eyebrow">Pricing</p>
       <h2>Why there's no price list here</h2>
       <p>Two clogged drains are rarely the same job. A price list would be a guess about a house we haven't seen. So we price your job, at your home, for what it needs.</p>
+      <p>We also don't want to be just another plumbing company that quotes a number over the phone and changes it at the door. Our job is to find what's wrong, show you what we found, and lay out your options in plain words.</p>
+      <p>Then you choose how to go forward: a repair, a replacement, or nothing at all. It's your home and your call.</p>
     </div>
     <ol class="plain">
       <li><b>We come out at no charge.</b> There is no fee for showing up. If finding the cause takes testing or investigation, a diagnostic fee may apply, and you hear the amount before we do it.</li>
@@ -482,26 +490,29 @@ function show(el, text, err){ el.textContent = text; el.className = "msg on" + (
 function isoDay(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
 function addDay(value, label){ const o = document.createElement("option"); o.value = value; o.textContent = label; daySel.appendChild(o); }
 
+const WINDOW_STARTS = [7, 9, 11, 13, 15, 17, 19];
 function fillDays(){
   daySel.textContent = "";
-  addDay("today", "Today");
-  if(openDays){ openDays.forEach(d => addDay(d.date, d.label)); }
+  if(openDays){ openDays.forEach(d => addDay(d.date, d.today ? "Today" : d.label)); }
   else {
+    /* Preview only: build the days from this device's clock. The live site gets them from the schedule. */
     const d = new Date(), fmt = new Intl.DateTimeFormat("en-US",{weekday:"long",month:"short",day:"numeric"});
+    if(WINDOW_STARTS.some(h => windowStillOpenToday(h))) addDay(isoDay(d), "Today");
     for(let i = 0; i < 7; i++){ d.setDate(d.getDate()+1); addDay(isoDay(d), fmt.format(d)); }
   }
-  daySel.selectedIndex = daySel.options.length > 1 ? 1 : 0;
   markWindows();
 }
+/* A window stays bookable today until one hour before it ends. */
+function windowStillOpenToday(h){ const n = new Date(); return (h + 2) * 60 - (n.getHours() * 60 + n.getMinutes()) >= 60; }
+function isToday(){ const d = openDays && openDays.find(x => x.date === daySel.value); return d ? !!d.today : daySel.value === isoDay(new Date()); }
 function markWindows(){
-  const today = daySel.value === "today";
+  const today = isToday();
   form.classList.toggle("today", today);
-  document.getElementById("bookBtnText").textContent = today ? "Have Brandon call me" : "Hold this window";
   const day = openDays && openDays.find(d => d.date === daySel.value);
   let firstOpen = null;
   form.querySelectorAll("input[name=win]").forEach(r => {
     const w = day && day.windows.find(x => String(x.start) === r.value);
-    r.disabled = !!day && !(w && w.open);
+    r.disabled = day ? !(w && w.open) : (today && !windowStillOpenToday(Number(r.value)));
     if(!r.disabled && !firstOpen) firstOpen = r;
   });
   const picked = form.querySelector("input[name=win]:checked");
@@ -510,10 +521,14 @@ function markWindows(){
 function loadOpenWindows(){
   if(!SITE.bookingEndpoint) return Promise.resolve();
   return fetch(SITE.bookingEndpoint).then(r => r.json()).then(j => {
-    if(j && j.ok && j.days.length){ const keep = daySel.value; openDays = j.days; fillDays(); if(keep === "today" || openDays.some(d => d.date === keep)){ daySel.value = keep; markWindows(); } }
+    if(j && j.ok && j.days.length){ const keep = daySel.value; openDays = j.days; fillDays(); if(openDays.some(d => d.date === keep)){ daySel.value = keep; markWindows(); } }
   }).catch(() => {});  /* schedule unreachable: the form still works, the bot answers by email */
 }
 daySel.addEventListener("change", markWindows);
+const jobSel = document.getElementById("job"), otherBox = document.getElementById("otherBox"), other = document.getElementById("other");
+function toggleOther(){ otherBox.hidden = jobSel.value !== "Something else"; if(!otherBox.hidden) other.focus(); }
+jobSel.addEventListener("change", toggleOther);
+other.addEventListener("input", () => { document.getElementById("otherCount").textContent = other.value.length; });
 fillDays();
 loadOpenWindows();
 
@@ -523,9 +538,11 @@ form.addEventListener("submit", e => {
   const name = f.name.value.trim(), phone = f.phone.value.replace(/\D/g,""), email = f.email.value.trim();
   if(!name) return show(m, "Add your name so the plumber knows who to ask for.", true);
   if(phone.length < 10) return show(m, "Add a 10-digit mobile number.", true);
-  if(daySel.value === "today"){
-    if(!SITE.bookingEndpoint) return show(m, "Draft preview: nothing was sent. On the live site Brandon would get " + name.split(" ")[0] + "'s name and number right now, marked call now. To reach him directly, call " + SITE.phoneDisplay + ".");
-    return send({ type: "today", name: name, phone: phone, job: f.job.value, website: f.website.value });
+  let job = f.job.value;
+  if(job === "Something else"){
+    const detail = other.value.trim().slice(0, 250);
+    if(!detail) return show(m, "Tell us in a few words what's going on.", true);
+    job = "Something else: " + detail;
   }
   if(!/^\S+@\S+\.\S+$/.test(email)) return show(m, "Add your email. We send your confirmation there.", true);
   if(!f.street.value.trim()) return show(m, "Add the street address for the visit.", true);
@@ -534,16 +551,18 @@ form.addEventListener("submit", e => {
   if(!win || win.disabled) return show(m, "Pick an arrival window that is still open.", true);
   const dayLabel = daySel.options[daySel.selectedIndex].textContent;
   if(!SITE.bookingEndpoint){
-    return show(m, "Draft preview: nothing was sent. On the live site " + name.split(" ")[0] + " would now get an email confirming " + dayLabel + ", " + win.dataset.label + ", and the job would be on the schedule and in the CRM.");
+    return show(m, isToday()
+      ? "Draft preview: nothing was sent. On the live site this window would be held, Brandon would get a call-now alert, and " + name.split(" ")[0] + " would get an email saying Brandon will call to confirm today, " + win.dataset.label + "."
+      : "Draft preview: nothing was sent. On the live site " + name.split(" ")[0] + " would now get an email confirming " + dayLabel + ", " + win.dataset.label + ", and the job would be on the schedule and in the CRM.");
   }
   send({ name: name, phone: phone, email: email, street: f.street.value.trim(), county: f.county.value,
-    job: f.job.value, day: daySel.value, start: Number(win.value), website: f.website.value });
+    job: job, day: daySel.value, start: Number(win.value), website: f.website.value });
 });
 
 function send(payload){
   const f = form, m = bookMsg;
   bookBtn.disabled = true;
-  show(m, payload.type === "today" ? "Sending to Brandon..." : "Checking the schedule...");
+  show(m, "Checking the schedule...");
   fetch(SITE.bookingEndpoint, { method: "POST", body: JSON.stringify(payload) })
     .then(r => r.json())
     .then(j => {
@@ -552,7 +571,7 @@ function send(payload){
         const a = document.createElement("a"); a.href = j.offerUrl; a.textContent = " Take " + j.when; a.style.cssText = "display:block;margin-top:8px;font-weight:700;color:#fff";
         m.appendChild(a);
       }
-      if(j.status === "confirmed" || j.status === "callback"){ f.reset(); fillDays(); }
+      if(j.status === "confirmed" || j.status === "sameday"){ f.reset(); toggleOther(); document.getElementById("otherCount").textContent = "0"; fillDays(); }
       return loadOpenWindows();
     })
     .catch(() => show(m, "We couldn't reach the schedule. Call " + SITE.phoneDisplay + " and we'll book you by phone.", true))

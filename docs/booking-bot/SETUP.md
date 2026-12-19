@@ -45,6 +45,7 @@ business to register before any automated texts go out.
 Open Google Calendar and look at the "Waters Edge Jobs" calendar.
 
 - The bot adds each booked job as `JOB: name (job)` in its two-hour window.
+- A same-day request shows as `SAME-DAY, CALL TO CONFIRM: name`. Call the customer. If you can't make it, delete the event.
 - Booked a job by phone? Add it to this calendar yourself. Any event takes one of the 2 slots in every window it touches.
 - Day off or holiday? Add an **all-day event**. That day disappears from the website.
 - Need to block part of a day? Add an event whose title starts with **CLOSED**. Those windows show as full.
@@ -55,8 +56,8 @@ Open Google Calendar and look at the "Waters Edge Jobs" calendar.
 | Rule | Setting | Set by |
 |---|---|---|
 | 2 appointments per two-hour window | `JOBS_PER_WINDOW: 2` | Brandon, 2026-12-19 |
-| Online booking is next day or later | built in | Brandon, 2026-12-19 |
-| Same-day requests go to Brandon to call | built in | Brandon, 2026-12-19 |
+| Same-day booking allowed; a window closes 1 hour before it ends | `SAME_DAY_CUTOFF_MIN: 60` | Wyatt and Brandon, 2026-12-19 (cutoff is Claude's default) |
+| Same-day requests are held, and Brandon calls to confirm | built in | Wyatt and Brandon, 2026-12-19 |
 | Alerts go to info@watersedgeplumbing.com | `ALERT_EMAILS` | Brandon, 2026-12-19 |
 | Windows 7 AM to 9 PM, two hours each | `WINDOW_STARTS` | Brandon, 2026-12-19 |
 | Website offers 7 days ahead | `DAYS_AHEAD: 7` | Claude's default |
