@@ -189,7 +189,7 @@ footer{background:#000;border-top:1px solid var(--line);padding:48px 0 110px}
 </head>
 <body>
 
-<div class="draft"><div class="wrap"><b>Draft preview for Wyatt and Brandon.</b> Not live. Every fact and promise on this page has been confirmed by Wyatt or Brandon as of December 19, 2026. The booking form sends nothing yet.</div></div>
+<div class="draft"><div class="wrap"><b>Draft preview for Wyatt and Brandon.</b> Not live. Every fact and promise on this page has been confirmed by Wyatt or Brandon as of December 19, 2026. Viewed inside Claude, the booking form sends nothing. Opened as a file or on the real site, it sends real requests to the booking bot.</div></div>
 
 <header>
   <div class="wrap bar">
@@ -455,7 +455,8 @@ const SITE = {
   phoneDisplay: "(863) 877-8726",   // confirmed by Wyatt 2026-12-19
   license: "CFC1433955",            // Brandon confirms active, record name WATERS EDGE PLUMBING, LLC
   hours: "7 AM to 9 PM, 7 days",    // confirmed by Brandon 2026-12-19
-  bookingEndpoint: "",              // the booking bot's web app address. Empty = preview, nothing is sent.
+  // The booking bot's web app address (installed 2026-12-19 in the info@ Google account).
+  bookingEndpoint: "https://script.google.com/macros/s/AKfycby9jbnuged3ryJssMmdzR6EivItDZXkoCncbQUfw0cGJhqC4Ao00eldFUD5tS5I3bbp/exec",
   counties: [                       // counties confirmed; towns listed are the larger ones in each
     ["Hillsborough", ["Tampa","Brandon","Riverview","Plant City"]],
     ["Polk", ["Lakeland","Winter Haven","Bartow","Haines City"]],
@@ -471,6 +472,8 @@ document.getElementById("counties").innerHTML = SITE.counties.map(c =>
 /* Booking form. With no bookingEndpoint this is a preview and sends nothing.
    With one, the day and window pickers show only what the schedule has open,
    and the form goes to the booking bot, which confirms by email. */
+/* Inside the Claude preview the page cannot reach other sites, so it stays a preview there. */
+if(/claude/.test(location.hostname)) SITE.bookingEndpoint = "";
 const form = document.getElementById("bookForm"), daySel = document.getElementById("day");
 const bookMsg = document.getElementById("bookMsg"), bookBtn = form.querySelector("button[type=submit]");
 let openDays = null;
