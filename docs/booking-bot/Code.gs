@@ -448,7 +448,9 @@ function mail_(to, subject, lines, button) {
     (button ? '<p><a href="' + esc_(button.url) + '" style="display:inline-block;background:#1466d6;color:#fff;padding:13px 22px;border-radius:4px;text-decoration:none;font-weight:bold">' + esc_(button.label) + "</a></p>" : "") +
     '<p style="color:#5b6b7d;font-size:14px">' + esc_(CONFIG.BUSINESS) + "<br>Florida license " + esc_(CONFIG.LICENSE) + "</p></div>";
   try {
-    MailApp.sendEmail({ to: to, subject: subject, body: text, htmlBody: html, name: CONFIG.BUSINESS, replyTo: CONFIG.REPLY_TO });
+    // GmailApp sends through the account's own Gmail, exactly like a hand-typed email.
+    // MailApp (Google's shared script mailer) was accepted but never reached outside inboxes in the 2026-12-19 tests.
+    GmailApp.sendEmail(to, subject, text, { htmlBody: html, name: CONFIG.BUSINESS, replyTo: CONFIG.REPLY_TO });
     return "";
   } catch (err) {
     console.error("Email to " + to + " failed: " + err);

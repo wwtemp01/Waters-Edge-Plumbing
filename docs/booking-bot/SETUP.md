@@ -21,7 +21,8 @@ Claude can drive the browser for every step except typing the password and the t
 5. Click the gear (Project Settings) on the left. Set **Time zone** to Eastern Time (New York).
 6. Back in the editor (the `< >` icon), pick **setup** in the function dropdown at the top and click **Run**.
 7. Google asks for permission. Click **Review permissions**, choose info@watersedgeplumbing.com, then **Allow**.
-   It asks for three things: Google Sheets (the CRM), Google Calendar (the schedule), and sending email as you (the confirmations).
+   It asks for three things: Google Sheets (the CRM), Google Calendar (the schedule), and Gmail (the confirmations).
+   The Gmail permission is worded broadly (read, compose, send and delete mail). The bot only sends. It needs Gmail itself because Google's lighter script mailer did not reach outside inboxes.
 8. Wait for "Execution completed" at the bottom. The CRM sheet and the calendar now exist.
 9. Click **Deploy** (top right), then **New deployment**. Click the gear next to "Select type" and choose **Web app**.
 10. Set **Execute as: Me** and **Who has access: Anyone**. Click **Deploy**.
