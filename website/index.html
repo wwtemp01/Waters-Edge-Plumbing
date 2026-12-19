@@ -94,6 +94,12 @@ input[type=text],input[type=tel],select{width:100%;background:#05090f;border:1px
 .fine{font-size:.88rem;color:var(--steel-dim)}
 .msg{display:none;border:1px solid var(--edge);background:#0b1c33;padding:14px 16px;font-size:.98rem;color:#e6f0ff}
 .msg.on{display:block}
+.todaybox{display:none;border:1px solid var(--alert);background:#2a1f08;color:#ffe9bd;padding:14px 16px;font-size:.98rem}
+.todaybox a{color:#fff;font-weight:700}
+form.today .todaybox{display:block}
+form.today .notToday{display:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.windows input:disabled+span{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .msg.err{border-color:var(--alert);background:#2a1f08;color:#ffe9bd}
 
 section{padding:72px 0;border-top:1px solid var(--line)}
@@ -237,23 +243,28 @@ footer{background:#000;border-top:1px solid var(--line);padding:48px 0 110px}
           <label for="day">Day</label>
           <select id="day" name="day"></select>
         </div>
-        <fieldset>
+        <div class="todaybox" id="todayBox">
+          <strong>Need a plumber today?</strong> Online booking starts tomorrow. Call Brandon at <a href="tel:+18638778726">(863) 877-8726</a> and he'll tell you what he can do today. Or leave your name and number and he calls you.
+        </div>
+        <fieldset class="notToday">
           <legend>Arrival window</legend>
           <div class="windows">
-            <label><input type="radio" name="win" id="w1" value="7 to 9 AM" checked><span>7 to 9 AM</span></label>
-            <label><input type="radio" name="win" id="w2" value="9 to 11 AM"><span>9 to 11 AM</span></label>
-            <label><input type="radio" name="win" id="w3" value="11 AM to 1 PM"><span>11 to 1</span></label>
-            <label><input type="radio" name="win" id="w4" value="1 to 3 PM"><span>1 to 3 PM</span></label>
-            <label><input type="radio" name="win" id="w5" value="3 to 5 PM"><span>3 to 5 PM</span></label>
-            <label><input type="radio" name="win" id="w6" value="5 to 7 PM"><span>5 to 7 PM</span></label>
-            <label><input type="radio" name="win" id="w7" value="7 to 9 PM"><span>7 to 9 PM</span></label>
+            <label><input type="radio" name="win" id="w1" value="7" data-label="7 to 9 AM" checked><span>7 to 9 AM</span></label>
+            <label><input type="radio" name="win" id="w2" value="9" data-label="9 to 11 AM"><span>9 to 11 AM</span></label>
+            <label><input type="radio" name="win" id="w3" value="11" data-label="11 AM to 1 PM"><span>11 to 1</span></label>
+            <label><input type="radio" name="win" id="w4" value="13" data-label="1 to 3 PM"><span>1 to 3 PM</span></label>
+            <label><input type="radio" name="win" id="w5" value="15" data-label="3 to 5 PM"><span>3 to 5 PM</span></label>
+            <label><input type="radio" name="win" id="w6" value="17" data-label="5 to 7 PM"><span>5 to 7 PM</span></label>
+            <label><input type="radio" name="win" id="w7" value="19" data-label="7 to 9 PM"><span>7 to 9 PM</span></label>
           </div>
         </fieldset>
         <div class="two">
           <div><label for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name"></div>
           <div><label for="phone">Mobile number</label><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></div>
         </div>
-        <div class="two">
+        <div class="notToday"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email"></div>
+        <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="two notToday">
           <div><label for="street">Street address</label><input type="text" id="street" name="street" autocomplete="street-address"></div>
           <div><label for="county">County</label>
             <select id="county" name="county">
@@ -261,9 +272,9 @@ footer{background:#000;border-top:1px solid var(--line);padding:48px 0 110px}
             </select>
           </div>
         </div>
-        <button class="btn" type="submit"><span>Hold this window</span></button>
+        <button class="btn" type="submit"><span id="bookBtnText">Hold this window</span></button>
         <div class="msg" id="bookMsg" role="status" aria-live="polite"></div>
-        <p class="fine">We text you to confirm the window. By sending this form you agree we may call or text you about this appointment. Message and data rates may apply. See our <a href="privacy.html">privacy policy</a> and <a href="terms.html">terms</a>.</p>
+        <p class="fine">We email your confirmation right away. By sending this form you agree we may call or text you about this appointment. Message and data rates may apply. See our <a href="privacy.html">privacy policy</a> and <a href="terms.html">terms</a>.</p>
       </form>
     </div>
   </div>
@@ -444,6 +455,7 @@ const SITE = {
   phoneDisplay: "(863) 877-8726",   // confirmed by Wyatt 2026-12-19
   license: "CFC1433955",            // Brandon confirms active, record name WATERS EDGE PLUMBING, LLC
   hours: "7 AM to 9 PM, 7 days",    // confirmed by Brandon 2026-12-19
+  bookingEndpoint: "",              // the booking bot's web app address. Empty = preview, nothing is sent.
   counties: [                       // counties confirmed; towns listed are the larger ones in each
     ["Hillsborough", ["Tampa","Brandon","Riverview","Plant City"]],
     ["Polk", ["Lakeland","Winter Haven","Bartow","Haines City"]],
@@ -456,31 +468,93 @@ const SITE = {
 document.getElementById("counties").innerHTML = SITE.counties.map(c =>
   `<div><h3>${c[0]} County</h3><p>${c[1].join(" · ")}</p></div>`).join("");
 
-/* Next seven days for the day picker. */
-(function(){
-  const sel = document.getElementById("day"), d = new Date();
-  const fmt = new Intl.DateTimeFormat("en-US",{weekday:"long",month:"short",day:"numeric"});
-  for(let i = 0; i < 7; i++){
-    d.setDate(d.getDate()+1);
-    const o = document.createElement("option");
-    o.textContent = fmt.format(d);
-    sel.appendChild(o);
-  }
-})();
+/* Booking form. With no bookingEndpoint this is a preview and sends nothing.
+   With one, the day and window pickers show only what the schedule has open,
+   and the form goes to the booking bot, which confirms by email. */
+const form = document.getElementById("bookForm"), daySel = document.getElementById("day");
+const bookMsg = document.getElementById("bookMsg"), bookBtn = form.querySelector("button[type=submit]");
+let openDays = null;
 
 function show(el, text, err){ el.textContent = text; el.className = "msg on" + (err ? " err" : ""); }
+function isoDay(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function addDay(value, label){ const o = document.createElement("option"); o.value = value; o.textContent = label; daySel.appendChild(o); }
 
-document.getElementById("bookForm").addEventListener("submit", e => {
+function fillDays(){
+  daySel.textContent = "";
+  addDay("today", "Today");
+  if(openDays){ openDays.forEach(d => addDay(d.date, d.label)); }
+  else {
+    const d = new Date(), fmt = new Intl.DateTimeFormat("en-US",{weekday:"long",month:"short",day:"numeric"});
+    for(let i = 0; i < 7; i++){ d.setDate(d.getDate()+1); addDay(isoDay(d), fmt.format(d)); }
+  }
+  daySel.selectedIndex = daySel.options.length > 1 ? 1 : 0;
+  markWindows();
+}
+function markWindows(){
+  const today = daySel.value === "today";
+  form.classList.toggle("today", today);
+  document.getElementById("bookBtnText").textContent = today ? "Have Brandon call me" : "Hold this window";
+  const day = openDays && openDays.find(d => d.date === daySel.value);
+  let firstOpen = null;
+  form.querySelectorAll("input[name=win]").forEach(r => {
+    const w = day && day.windows.find(x => String(x.start) === r.value);
+    r.disabled = !!day && !(w && w.open);
+    if(!r.disabled && !firstOpen) firstOpen = r;
+  });
+  const picked = form.querySelector("input[name=win]:checked");
+  if((!picked || picked.disabled) && firstOpen) firstOpen.checked = true;
+}
+function loadOpenWindows(){
+  if(!SITE.bookingEndpoint) return Promise.resolve();
+  return fetch(SITE.bookingEndpoint).then(r => r.json()).then(j => {
+    if(j && j.ok && j.days.length){ const keep = daySel.value; openDays = j.days; fillDays(); if(keep === "today" || openDays.some(d => d.date === keep)){ daySel.value = keep; markWindows(); } }
+  }).catch(() => {});  /* schedule unreachable: the form still works, the bot answers by email */
+}
+daySel.addEventListener("change", markWindows);
+fillDays();
+loadOpenWindows();
+
+form.addEventListener("submit", e => {
   e.preventDefault();
-  const f = e.target, m = document.getElementById("bookMsg");
-  const name = f.name.value.trim(), phone = f.phone.value.replace(/\D/g,"");
+  const f = form, m = bookMsg;
+  const name = f.name.value.trim(), phone = f.phone.value.replace(/\D/g,""), email = f.email.value.trim();
   if(!name) return show(m, "Add your name so the plumber knows who to ask for.", true);
-  if(phone.length < 10) return show(m, "Add a 10-digit mobile number. We text your confirmation there.", true);
+  if(phone.length < 10) return show(m, "Add a 10-digit mobile number.", true);
+  if(daySel.value === "today"){
+    if(!SITE.bookingEndpoint) return show(m, "Draft preview: nothing was sent. On the live site Brandon would get " + name.split(" ")[0] + "'s name and number right now, marked call now. To reach him directly, call " + SITE.phoneDisplay + ".");
+    return send({ type: "today", name: name, phone: phone, job: f.job.value, website: f.website.value });
+  }
+  if(!/^\S+@\S+\.\S+$/.test(email)) return show(m, "Add your email. We send your confirmation there.", true);
   if(!f.street.value.trim()) return show(m, "Add the street address for the visit.", true);
   if(f.county.value === "Somewhere else") return show(m, "We only cover Hillsborough, Polk, Pasco, Hernando and Orange counties right now. Call us and we'll tell you if we can make it work.", true);
-  const win = f.querySelector("input[name=win]:checked").value;
-  show(m, "Draft preview: nothing was sent. On the live site " + name.split(" ")[0] + " would now get a text confirming " + f.day.value + ", " + win + ", and the job would appear in the CRM.");
+  const win = f.querySelector("input[name=win]:checked");
+  if(!win || win.disabled) return show(m, "Pick an arrival window that is still open.", true);
+  const dayLabel = daySel.options[daySel.selectedIndex].textContent;
+  if(!SITE.bookingEndpoint){
+    return show(m, "Draft preview: nothing was sent. On the live site " + name.split(" ")[0] + " would now get an email confirming " + dayLabel + ", " + win.dataset.label + ", and the job would be on the schedule and in the CRM.");
+  }
+  send({ name: name, phone: phone, email: email, street: f.street.value.trim(), county: f.county.value,
+    job: f.job.value, day: daySel.value, start: Number(win.value), website: f.website.value });
 });
+
+function send(payload){
+  const f = form, m = bookMsg;
+  bookBtn.disabled = true;
+  show(m, payload.type === "today" ? "Sending to Brandon..." : "Checking the schedule...");
+  fetch(SITE.bookingEndpoint, { method: "POST", body: JSON.stringify(payload) })
+    .then(r => r.json())
+    .then(j => {
+      show(m, j.message || "Call " + SITE.phoneDisplay + " and we'll book you by phone.", !j.ok || j.status === "full");
+      if(j.status === "offered" && j.offerUrl){
+        const a = document.createElement("a"); a.href = j.offerUrl; a.textContent = " Take " + j.when; a.style.cssText = "display:block;margin-top:8px;font-weight:700;color:#fff";
+        m.appendChild(a);
+      }
+      if(j.status === "confirmed" || j.status === "callback"){ f.reset(); fillDays(); }
+      return loadOpenWindows();
+    })
+    .catch(() => show(m, "We couldn't reach the schedule. Call " + SITE.phoneDisplay + " and we'll book you by phone.", true))
+    .finally(() => { bookBtn.disabled = false; });
+}
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
