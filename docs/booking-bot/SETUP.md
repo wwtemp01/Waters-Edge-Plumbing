@@ -47,7 +47,8 @@ Open Google Calendar and look at the "Waters Edge Jobs" calendar.
 - The bot adds each booked job as `JOB: name (job)` in its two-hour window.
 - A same-day request shows as `SAME-DAY, CALL TO CONFIRM: name`. Call the customer. If you can't make it, delete the event.
 - Booked a job by phone? Add it to this calendar yourself. Any event takes one of the 2 slots in every window it touches.
-- Day off or holiday? Add an **all-day event**. That day disappears from the website.
+- The six major U.S. holidays are closed automatically every year: New Year's Day, Memorial Day, July 4, Labor Day, Thanksgiving, Christmas.
+- Any other day off? Add an **all-day event**. That day disappears from the website.
 - Need to block part of a day? Add an event whose title starts with **CLOSED**. Those windows show as full.
 - Customer cancels? Delete the event. The window opens again right away.
 

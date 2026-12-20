@@ -36,6 +36,12 @@ const CONFIG = {
   SAME_DAY_CUTOFF_MIN: 60,
   DAYS_AHEAD: 7,             // how many days ahead the website offers
 
+  // Closed on major U.S. holidays (Brandon, 2026-12-20): New Year's Day, Memorial Day,
+  // July 4, Labor Day, Thanksgiving, Christmas. Worked out by the calendar every year.
+  // Add other closed days here as "YYYY-MM-DD", or put an all-day event on the calendar.
+  CLOSED_ON_HOLIDAYS: true,
+  EXTRA_CLOSED_DAYS: [],
+
   LOOK_AHEAD_DAYS: 21,       // how far the bot searches for "the next open window"
   WINDOW_STARTS: [7, 9, 11, 13, 15, 17, 19], // 24-hour clock, each window is 2 hours
   WINDOW_HOURS: 2,
@@ -328,7 +334,7 @@ function loadBusy_(now) {
     }
   });
   return function (start) {
-    if (closedDays[dayStr_(start)]) return Infinity;
+    if (closedDays[dayStr_(start)] || isHoliday_(dayStr_(start))) return Infinity;
     const s = start.getTime(), e = s + CONFIG.WINDOW_HOURS * 3600000;
     let n = 0;
     for (let i = 0; i < timed.length; i++) {
@@ -336,6 +342,19 @@ function loadBusy_(now) {
     }
     return n;
   };
+}
+
+/** True on the six major U.S. holidays and any day listed in EXTRA_CLOSED_DAYS. */
+function isHoliday_(day) {
+  if (CONFIG.EXTRA_CLOSED_DAYS.indexOf(day) >= 0) return true;
+  if (!CONFIG.CLOSED_ON_HOLIDAYS) return false;
+  const y = Number(day.slice(0, 4)), m = Number(day.slice(5, 7)), d = Number(day.slice(8, 10));
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 Sunday, 1 Monday, 4 Thursday
+  if ((m === 1 && d === 1) || (m === 7 && d === 4) || (m === 12 && d === 25)) return true; // New Year's, July 4, Christmas
+  if (m === 5 && weekday === 1 && d >= 25) return true;             // Memorial Day: last Monday of May
+  if (m === 9 && weekday === 1 && d <= 7) return true;              // Labor Day: first Monday of September
+  if (m === 11 && weekday === 4 && d >= 22 && d <= 28) return true; // Thanksgiving: fourth Thursday of November
+  return false;
 }
 
 function isOpen_(start, now, busy) {
