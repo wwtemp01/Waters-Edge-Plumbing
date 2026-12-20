@@ -1,0 +1,8 @@
+{
+  // Cloudflare serves ONLY the website/ folder. Nothing else in this repo is public.
+  "name": "waters-edge-plumbing",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./website"
+  }
+}
