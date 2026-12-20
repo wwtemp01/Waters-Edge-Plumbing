@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Waters Edge Plumbing website draft</title>
+<title>Waters Edge Plumbing | Licensed Plumber in Tampa Bay and Central Florida</title>
 <meta name="claude:search" content="Draft home page for Waters Edge Plumbing, a residential plumbing company. Visitors pick a day and arrival window to book a visit, read how pricing works, see the services and the five counties served, and read the promises and what to do about a leak. Dark steel and blue design built around the company logo. Also called a plumber landing page or plumbing website mockup.">
 <meta name="description" content="Waters Edge Plumbing. Licensed Central Florida plumber serving Hillsborough, Polk, Pasco, Hernando and Orange counties. A written price before work starts and appointments from 7 AM to 9 PM.">
+<link rel="canonical" href="https://www.watersedgeplumbing.com/">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Waters Edge Plumbing">
+<meta property="og:title" content="Waters Edge Plumbing | You see the price before we touch a pipe">
+<meta property="og:description" content="Licensed Florida plumber serving Hillsborough, Polk, Pasco, Hernando and Orange counties. Written price before work starts. Book 7 AM to 9 PM, any day.">
+<meta property="og:url" content="https://www.watersedgeplumbing.com/">
+<meta property="og:image" content="https://www.watersedgeplumbing.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Plumber", "name": "Waters Edge Plumbing", "url": "https://www.watersedgeplumbing.com/", "telephone": "+1-863-877-8726", "email": "info@watersedgeplumbing.com", "image": "https://www.watersedgeplumbing.com/og-image.png", "logo": "https://www.watersedgeplumbing.com/icon.png", "description": "Licensed Florida plumber (CFC1433955). A written price before any work starts. Two-hour arrival windows from 7 AM to 9 PM, seven days a week.", "areaServed": [{"@type": "AdministrativeArea", "name": "Hillsborough County, Florida"}, {"@type": "AdministrativeArea", "name": "Polk County, Florida"}, {"@type": "AdministrativeArea", "name": "Pasco County, Florida"}, {"@type": "AdministrativeArea", "name": "Hernando County, Florida"}, {"@type": "AdministrativeArea", "name": "Orange County, Florida"}], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "07:00", "closes": "21:00"}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
@@ -190,7 +201,7 @@ footer{background:#000;border-top:1px solid var(--line);padding:48px 0 110px}
 </head>
 <body>
 
-<div class="draft"><div class="wrap"><b>Draft preview for Wyatt and Brandon.</b> Not live. Every fact and promise on this page has been confirmed by Wyatt or Brandon as of December 19, 2026. Viewed inside Claude, the booking form sends nothing. Opened as a file or on the real site, it sends real requests to the booking bot.</div></div>
+<div class="draft" id="draftBar" hidden><div class="wrap"><b>Preview inside Claude.</b> The booking form sends nothing here. On the real site it sends real requests to the booking bot.</div></div>
 
 <header>
   <div class="wrap bar">
@@ -483,7 +494,7 @@ document.getElementById("counties").innerHTML = SITE.counties.map(c =>
    With one, the day and window pickers show only what the schedule has open,
    and the form goes to the booking bot, which confirms by email. */
 /* Inside the Claude preview the page cannot reach other sites, so it stays a preview there. */
-if(/claude/.test(location.hostname)) SITE.bookingEndpoint = "";
+if(/claude/.test(location.hostname)){ SITE.bookingEndpoint = ""; document.getElementById("draftBar").hidden = false; }
 const form = document.getElementById("bookForm"), daySel = document.getElementById("day");
 const bookMsg = document.getElementById("bookMsg"), bookBtn = form.querySelector("button[type=submit]");
 let openDays = null;
