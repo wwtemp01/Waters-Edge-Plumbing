@@ -1,0 +1,222 @@
+:root{
+  --ink:#04070b; --hull:#0c131c; --line:#1e2a3a; --steel:#d5dbe3; --steel-dim:#9aa6b6;
+  --edge:#2b7cf2; --edge-hi:#7db9ff;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow","Segoe UI",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:#0c131c}
+body{margin:0;font-family:var(--body);color:var(--steel);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+#shade{position:fixed;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(4,7,11,.50) 0%,rgba(4,7,11,.18) 34%,rgba(4,7,11,0) 56%),
+             linear-gradient(180deg,rgba(4,7,11,.42) 0%,rgba(4,7,11,0) 16%)}
+#track{height:2300vh}
+
+/* top bar */
+.nav{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;gap:16px;
+  padding:12px clamp(14px,3vw,36px);background:rgba(4,7,11,.62);backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(125,185,255,.16)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);
+  font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase;color:#fff;margin-right:auto}
+.brand b{color:var(--edge-hi);font-weight:700}
+.brand img{border-radius:8px;display:block}
+.tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel-dim);
+  border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+.phone{font-family:var(--display);font-size:20px;font-weight:600;letter-spacing:.03em;text-decoration:none;color:#fff}
+.btn{display:inline-block;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.06em;
+  text-transform:uppercase;text-decoration:none;color:#fff;background:var(--edge);
+  padding:12px 24px;border-radius:6px;border:1px solid var(--edge);transition:background .15s}
+.btn:hover{background:#1f68d6}
+.btn.small{font-size:16px;padding:8px 16px}
+.btn.ghost{background:rgba(4,7,11,.55);border-color:rgba(213,219,227,.45)}
+.btn.ghost:hover{background:rgba(4,7,11,.8)}
+
+/* text panels: fixed, faded by scroll position */
+.panel{position:fixed;z-index:3;left:clamp(16px,4.5vw,72px);top:50%;width:min(430px,38vw);
+  transform:translateY(-46%);opacity:0;visibility:hidden;pointer-events:none;
+  background:rgba(8,13,20,.80);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(125,185,255,.18);border-left:3px solid var(--edge);
+  border-radius:4px 10px 10px 4px;padding:26px 28px 24px;
+  box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.panel.on{pointer-events:auto}
+.panel h2{font-family:var(--display);font-weight:700;font-size:clamp(34px,3.6vw,50px);line-height:1;
+  text-transform:uppercase;letter-spacing:.01em;color:#fff;margin:0 0 14px}
+.panel p{font-size:17px;line-height:1.5;margin:0 0 10px;color:var(--steel)}
+.step{font-family:var(--display);font-size:17px!important;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--edge-hi)!important;margin:0 0 10px!important}
+.step b{display:inline-block;color:#fff;border:1px solid rgba(125,185,255,.5);border-radius:4px;
+  padding:1px 7px;margin-right:8px;letter-spacing:.06em}
+.kicker{font-family:var(--display);font-size:17px!important;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--edge-hi)!important}
+.tags{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:16px 0 0}
+.tags li{font-size:14px;font-weight:500;color:#fff;background:rgba(43,124,242,.22);
+  border:1px solid rgba(125,185,255,.35);border-radius:99px;padding:5px 12px}
+
+/* opening block: headline and booking form. Part of the page, so it scrolls away with it. */
+.intro{position:absolute;z-index:3;top:0;left:0;right:0;min-height:100vh;min-height:100svh;display:flex;align-items:center;
+  justify-content:space-between;gap:clamp(20px,4vw,56px);padding:84px clamp(14px,4vw,64px) 28px clamp(16px,4.5vw,72px)}
+.hero{flex:1 1 auto;max-width:620px;text-shadow:0 2px 22px rgba(4,7,11,.55)}
+.hero p{font-size:17px;line-height:1.5;margin:0 0 10px;color:var(--steel)}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(46px,6.2vw,92px);line-height:.94;
+  text-transform:uppercase;color:#fff;margin:0 0 18px}
+.hero .lede{font-size:clamp(18px,1.5vw,22px);color:#fff;max-width:30em}
+.hint{display:flex;align-items:center;gap:10px;margin-top:26px!important;font-family:var(--display);
+  letter-spacing:.2em;text-transform:uppercase;color:#fff!important;font-size:16px!important}
+.mouse{width:20px;height:32px;border:2px solid #fff;border-radius:11px;position:relative}
+.mouse::after{content:"";position:absolute;left:50%;top:6px;width:3px;height:7px;margin-left:-1.5px;
+  background:#fff;border-radius:2px;animation:wheel 1.6s infinite}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(9px);opacity:0}100%{opacity:0}}
+
+.facts{list-style:none;padding:0;margin:0 0 20px}
+.facts li{font-size:17px;line-height:1.4;padding:7px 0 7px 22px;position:relative;border-bottom:1px solid var(--line)}
+.facts li::before{content:"";position:absolute;left:2px;top:15px;width:9px;height:9px;border-radius:2px;background:var(--edge)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+
+/* stage rail */
+.rail{position:fixed;z-index:4;right:clamp(8px,1.6vw,22px);top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:4px}
+.rail button{all:unset;cursor:pointer;display:flex;flex-direction:row-reverse;align-items:center;gap:10px;padding:5px 4px}
+.rail i{width:10px;height:10px;border-radius:50%;border:2px solid #fff;background:rgba(4,7,11,.35);
+  box-shadow:0 0 0 1px rgba(4,7,11,.35);transition:background .2s,transform .2s}
+.rail span{font-family:var(--display);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#fff;
+  background:rgba(4,7,11,.72);padding:2px 8px;border-radius:4px;opacity:0;transform:translateX(6px);
+  transition:opacity .2s,transform .2s;white-space:nowrap}
+.rail button:hover span,.rail button:focus-visible span,.rail button.on span{opacity:1;transform:none}
+.rail button.on i{background:var(--edge);transform:scale(1.25)}
+.rail button:focus-visible i{outline:2px solid var(--edge-hi);outline-offset:3px}
+
+#nogl{position:fixed;z-index:6;left:16px;right:16px;bottom:16px;margin:0;padding:12px 16px;
+  background:var(--hull);border:1px solid var(--line);border-radius:8px;font-size:15px}
+
+@media (max-width:820px){
+  #shade{background:linear-gradient(180deg,rgba(4,7,11,.45) 0%,rgba(4,7,11,0) 18%,rgba(4,7,11,0) 46%,rgba(4,7,11,.5) 100%)}
+  .tag,.phone{display:none}
+  .brand{font-size:19px}
+  .panel{left:12px;right:12px;top:auto;bottom:14px;width:auto;transform:none;padding:16px 18px 16px;
+    border-radius:4px 10px 10px 4px}
+  .panel h2{font-size:30px;margin-bottom:8px}
+  .panel p{font-size:15px;line-height:1.42;margin-bottom:6px}
+  .step,.kicker{font-size:14px!important;margin-bottom:6px!important}
+  .tags{margin-top:10px;gap:6px}.tags li{font-size:13px;padding:3px 10px}
+  .hero h1{font-size:44px}
+  .facts li{font-size:15px;padding:5px 0 5px 20px}.facts li::before{top:12px}
+  .btn{font-size:18px;padding:10px 18px}
+  .rail{top:38%}
+  .rail span{display:none}
+}
+@media (prefers-reduced-motion:reduce){.mouse::after{animation:none}}
+
+.panel strong{color:#fff;font-weight:600}
+
+#load{position:fixed;z-index:6;left:0;right:0;bottom:0;height:3px;background:rgba(4,7,11,.4);transition:opacity .6s}
+#load i{display:block;height:100%;width:0;background:var(--edge-hi);transition:width .2s}
+#load.done{opacity:0}
+
+/* wider card for the pricing steps */
+.panel.wide{width:min(520px,44vw);padding:24px 24px 22px}
+.panel.wide h2{font-size:clamp(30px,3.1vw,44px)}
+.plain{margin:0;padding:0;list-style:none;display:grid;gap:1px;background:var(--line);border:1px solid var(--line);counter-reset:p}
+.plain li{background:rgba(4,7,11,.72);padding:11px 14px 11px 52px;position:relative;counter-increment:p;
+  color:var(--steel);font-size:15.5px;line-height:1.42}
+.plain li b{color:#fff;font-weight:600}
+.plain li::before{content:counter(p);position:absolute;left:16px;top:8px;font:italic 700 28px/1 var(--display);color:var(--edge)}
+.honest blockquote{margin:0 0 14px;font:italic 700 clamp(26px,2.6vw,36px)/1.08 var(--display);color:#fff;text-transform:uppercase}
+.honest a,.legal a{color:var(--edge-hi)}
+.legal{font-size:14px!important;color:var(--steel-dim)!important;margin:14px 0 0!important}
+
+/* booking form: same card as the text panels, in the page itself (no scrolling of its own) */
+.book{flex:0 0 auto;width:min(410px,100%);
+  background:rgba(8,13,20,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(125,185,255,.18);border-left:3px solid var(--edge);border-radius:4px 10px 10px 4px;padding:20px 22px 18px;
+  box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.book.nudge{animation:nudge .9s}
+@keyframes nudge{0%{box-shadow:0 0 0 0 rgba(125,185,255,.9),0 24px 60px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 18px rgba(125,185,255,0),0 24px 60px rgba(0,0,0,.35)}}
+.book h2{font-family:var(--display);font-weight:700;font-size:30px;line-height:1;text-transform:uppercase;color:#fff;margin:0}
+.book p.sub{color:var(--steel-dim);font-size:15px;margin:4px 0 10px}
+.book form{display:grid;gap:10px}
+.book label,.book legend{font:600 12.5px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--steel-dim);display:block;margin-bottom:4px;padding:0}
+.book fieldset{border:0;padding:0;margin:0;min-width:0}
+.book input[type=text],.book input[type=tel],.book input[type=email],.book textarea,.book select{width:100%;background:rgba(4,7,11,.6);
+  border:1px solid rgba(125,185,255,.22);border-radius:4px;color:#fff;font:500 16px/1.2 var(--body);padding:9px 10px}
+.book :focus-visible{outline:3px solid var(--edge-hi);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>*{min-width:0}
+.windows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.windows label{margin:0;position:relative;letter-spacing:.02em;text-transform:none}
+.windows input{position:absolute;opacity:0;inset:0}
+.windows span{display:block;text-align:center;padding:8px 2px;border:1px solid rgba(125,185,255,.22);border-radius:4px;background:rgba(4,7,11,.6);
+  color:var(--steel);font:600 14px/1 var(--body);cursor:pointer;white-space:nowrap}
+.windows input:checked+span{background:var(--edge);border-color:var(--edge);color:#fff}
+.windows input:focus-visible+span{outline:3px solid var(--edge-hi);outline-offset:2px}
+.windows input:disabled+span{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.book .btn{width:100%;margin-top:2px;text-align:center;cursor:pointer}
+.fine{font-size:12.5px;line-height:1.4;color:var(--steel-dim);margin:0}
+.fine a{color:var(--steel)}
+.msg{display:none;border:1px solid var(--edge);background:#0b1c33;padding:10px 12px;font-size:15px;color:#e6f0ff}
+.msg.on{display:block}
+.msg.err{border-color:#e0a021;background:#2a1f08;color:#ffe9bd}
+.todaybox{display:none;border:1px solid #e0a021;background:#2a1f08;color:#ffe9bd;padding:10px 12px;font-size:14.5px;line-height:1.4}
+.todaybox a{color:#fff;font-weight:700}
+form.today .todaybox{display:block}
+#otherBox textarea{resize:vertical;min-height:70px;line-height:1.4}
+.count{margin:4px 0 0;font-size:13px;color:var(--steel);text-align:right}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media (min-width:821px){ .hero h1{font-size:clamp(44px,5.2vw,80px)} }
+@media (max-width:820px){
+  .nav{gap:10px}
+  .panel.wide{width:auto;padding:14px 14px}
+  .panel.wide h2{font-size:26px}
+  .plain li{font-size:13.5px;padding:8px 10px 8px 40px;line-height:1.35}
+  .plain li::before{font-size:22px;left:12px;top:7px}
+  .honest blockquote{font-size:24px}
+  /* phone: headline first, booking form under it, one column that scrolls with the page */
+  .intro{display:block;padding:78px 12px 24px}
+  .hero{max-width:none;margin-bottom:16px}
+  .hero h1{font-size:34px;margin-bottom:8px}
+  .hero .lede{font-size:15px;margin-bottom:0}
+  .hero .hint{display:none}
+  .book{width:auto;padding:16px 16px}
+  .book h2{font-size:26px}
+}
+
+/* the stage dots wait until the story starts */
+.rail{transition:opacity .3s}
+body:not(.story) .rail{opacity:0;pointer-events:none}
+.nav .btn{white-space:nowrap}
+@media (max-width:820px){
+  .brand{font-size:17px;line-height:1.02}
+  .brand span{display:block;max-width:6.2em}
+  .nav .btn.small{font-size:15px;padding:8px 11px}
+}
+
+/* "Book a visit" jumps back to the form at the top behind a quick fade */
+#jump{position:fixed;inset:0;z-index:9;background:#0c131c;opacity:0;pointer-events:none;transition:opacity .22s}
+#jump.on{opacity:1}
+
+/* name transition after the pricing card: the page colour closes in from the edges until the film
+   shows only inside the letters of the company name; then the name scrolls away and the page carries on */
+#curtain{position:fixed;inset:0;z-index:2;width:100%;height:100%;visibility:hidden;pointer-events:none;display:block}
+#mText text{font-family:var(--display);font-weight:700}
+#tagline{position:fixed;z-index:2;left:0;right:0;top:0;margin:0;text-align:center;visibility:hidden;pointer-events:none;
+  font-family:var(--body);font-size:clamp(15px,1.5vw,21px);letter-spacing:.04em;color:var(--steel)}
+/* closing cards over the film: services, counties, questions */
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rows li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.42;color:var(--steel)}
+.rows li b{color:#fff;font-weight:600}
+.panel .fine{font-size:14px;color:var(--steel-dim);margin:10px 0 0}
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;position:relative;padding:9px 30px 9px 0;font-family:var(--display);font-weight:600;
+  font-size:19px;letter-spacing:.02em;color:#fff}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-weight:400;font-size:24px;color:var(--edge-hi)}
+.faq details[open] summary::after{content:"\2212"}
+.faq summary:focus-visible{outline:2px solid var(--edge-hi);outline-offset:2px}
+.faq p{margin:0 0 12px;font-size:15px;line-height:1.5;color:var(--steel)}
+@media (max-width:820px){
+  .rows li{font-size:14.5px;padding:6px 0}
+  .faq summary{font-size:16.5px;padding:7px 28px 7px 0}
+  .faq p{font-size:14px;margin-bottom:9px}
+}
